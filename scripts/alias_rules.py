@@ -25,7 +25,16 @@ def load_rules(db_path):
 class Rules:
     def __init__(self, rows):
         self.collective, self.section, self.novellae, self.phrases = [], [], [], {}
-        for _id, kind, pattern, replacement in sorted(rows):
+        valid = []
+        for _id, kind, pattern, replacement in rows:
+            if replacement is None:
+                replacement = ""
+            if isinstance(_id, int) and isinstance(kind, str) and isinstance(pattern, str)                     and isinstance(replacement, str):
+                valid.append((_id, kind, pattern, replacement))
+        # Invalid rows are skipped exactly as the app does, even if validate-db.sh was bypassed.
+        for _id, kind, pattern, replacement in sorted(valid):
+            if not pattern or (replacement == "" and kind in ("collective", "section", "phrase")):
+                continue
             if kind == "collective":
                 self.collective.append((pattern, replacement))
             elif kind == "section":
