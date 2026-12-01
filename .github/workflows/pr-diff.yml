@@ -79,3 +79,6 @@ jobs:
           else
             bash scripts/validate-db.sh new.db
           fi
+
+      - name: Check alias rule fixtures
+        run: python3 scripts/alias_rules.py new.db --check data/alias_rules_cases.tsv

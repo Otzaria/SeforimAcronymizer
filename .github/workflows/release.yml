@@ -22,6 +22,9 @@ jobs:
       - name: Build database
         run: bash scripts/build-db.sh data/acronymizer.sql acronymizer.db
 
+      - name: Check alias rule fixtures
+        run: python3 scripts/alias_rules.py acronymizer.db --check data/alias_rules_cases.tsv
+
       - name: Validate database against the previous release
         env:
           GH_TOKEN: ${{ github.token }}
