@@ -100,6 +100,8 @@ Unknown kinds are ignored by every consumer (forward compatibility), and a datab
 
 `data/alias_rules_cases.tsv` holds the shared test vectors (the app and the website use them as fixtures); `scripts/alias_rules.py` is the reference implementation (`scripts/alias_rules.py acronymizer.db --check data/alias_rules_cases.tsv`).
 
+The PR and release workflows check these vectors against the built database. The canonical exporter and web editor also accept older databases or dumps without `AliasRules`, treating them as an empty rule set.
+
 ### Catalog step (consumers)
 A derived alias never overrides an explicit name: it is dropped when, compared without the inner words `על`/`מסכת`, it equals the title or a literal alias of another book, or a derived alias of another book (then it is ambiguous). Literal aliases in `BookAcronyms` always come first.
 

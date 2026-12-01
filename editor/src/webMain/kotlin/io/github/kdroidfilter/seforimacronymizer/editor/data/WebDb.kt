@@ -37,6 +37,8 @@ class WebDb private constructor(
         // Header = PRAGMA + BEGIN TRANSACTION + multi-line CREATE statements + view (opens the transaction).
         val header = if (firstInsert >= 0) lines.subList(0, firstInsert) else lines
         driver.execute(null, header.joinToString("\n"), 0).await()
+        // Older canonical dumps do not declare the optional rules table.
+        driver.execute(null, ALIAS_RULES_SCHEMA, 0).await()
         if (firstInsert < 0) return
         // Remaining one-statement-per-line INSERTs, ending with COMMIT, sent in batches.
         var i = firstInsert

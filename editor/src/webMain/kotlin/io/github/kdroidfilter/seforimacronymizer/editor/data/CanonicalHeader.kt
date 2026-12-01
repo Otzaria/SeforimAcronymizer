@@ -1,5 +1,13 @@
 package io.github.kdroidfilter.seforimacronymizer.editor.data
 
+internal val ALIAS_RULES_SCHEMA: String = """CREATE TABLE IF NOT EXISTS AliasRules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    pattern TEXT NOT NULL,
+    replacement TEXT NOT NULL DEFAULT '',
+    UNIQUE(kind, pattern, replacement)
+);"""
+
 // MUST stay byte-for-byte identical to scripts/canonical-header.sql so that the dump exported
 // by the editor produces clean git diffs against the repo source of truth (data/acronymizer.sql).
 val CANONICAL_HEADER: String = """PRAGMA foreign_keys=OFF;
@@ -20,13 +28,7 @@ CREATE TABLE IF NOT EXISTS BookAcronyms (
     FOREIGN KEY (acronym_id) REFERENCES Acronyms(id) ON DELETE CASCADE,
     UNIQUE(book_id, acronym_id)
 );
-CREATE TABLE IF NOT EXISTS AliasRules (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    kind TEXT NOT NULL,
-    pattern TEXT NOT NULL,
-    replacement TEXT NOT NULL DEFAULT '',
-    UNIQUE(kind, pattern, replacement)
-);
+$ALIAS_RULES_SCHEMA
 CREATE INDEX IF NOT EXISTS idx_books_title ON Books(title);
 CREATE INDEX IF NOT EXISTS idx_acronyms_acronym ON Acronyms(acronym);
 CREATE INDEX IF NOT EXISTS idx_book_acronyms_book_id ON BookAcronyms(book_id);
