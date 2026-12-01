@@ -20,6 +20,13 @@ CREATE TABLE IF NOT EXISTS BookAcronyms (
     FOREIGN KEY (acronym_id) REFERENCES Acronyms(id) ON DELETE CASCADE,
     UNIQUE(book_id, acronym_id)
 );
+CREATE TABLE IF NOT EXISTS AliasRules (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    pattern TEXT NOT NULL,
+    replacement TEXT NOT NULL DEFAULT '',
+    UNIQUE(kind, pattern, replacement)
+);
 CREATE INDEX IF NOT EXISTS idx_books_title ON Books(title);
 CREATE INDEX IF NOT EXISTS idx_acronyms_acronym ON Acronyms(acronym);
 CREATE INDEX IF NOT EXISTS idx_book_acronyms_book_id ON BookAcronyms(book_id);

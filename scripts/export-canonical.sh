@@ -16,6 +16,9 @@ SELECT 'INSERT INTO Acronyms(id,acronym) VALUES(' || id || ',''' || replace(acro
 FROM Acronyms ORDER BY id;
 SELECT 'INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(' || id || ',' || book_id || ',' || acronym_id || ');'
 FROM BookAcronyms ORDER BY id;
+SELECT 'INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(' || id || ',''' || replace(kind,'''','''''') || ''','''
+  || replace(pattern,'''','''''') || ''',''' || replace(replacement,'''','''''') || ''');'
+FROM AliasRules ORDER BY id;
 "
 
 echo "COMMIT;"
