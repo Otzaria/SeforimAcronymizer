@@ -45092,6 +45092,7 @@ INSERT INTO Acronyms(id,acronym) VALUES(61439,'מהר"ם לובלין על עי�
 INSERT INTO Acronyms(id,acronym) VALUES(61440,'מהר"ם לובלין על פסחים');
 INSERT INTO Acronyms(id,acronym) VALUES(61441,'מהר"ם לובלין על קידושין');
 INSERT INTO Acronyms(id,acronym) VALUES(61442,'מהר"ם לובלין על שבת');
+INSERT INTO Acronyms(id,acronym) VALUES(61443,'תנחומא ישן');
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(2,1,2);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(5,2,5);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(8,2,8);
@@ -89017,4 +89018,5 @@ INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(64720,3519,61439);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(64721,3520,61440);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(64722,3521,61441);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(64723,3522,61442);
+INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(64724,6769,61443);
 COMMIT;
