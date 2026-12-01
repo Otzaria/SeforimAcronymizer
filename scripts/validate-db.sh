@@ -49,6 +49,11 @@ if [ "$failures" -eq 0 ]; then
   blank_acronyms=$(q "$NEW" "SELECT COUNT(*) FROM Acronyms WHERE trim(acronym) = '';")
   [ "$blank_acronyms" -eq 0 ] || fail "$blank_acronyms acronyms are blank"
 
+  # Explicit aliases must keep their reviewed owners, including older app versions.
+  script_dir="$(cd "$(dirname "$0")" && pwd)"
+  python3 "$script_dir/check-alias-ownership.py" "$NEW" \
+    "$script_dir/../data/alias_ownership_cases.tsv" || fail "alias ownership regression"
+
   # --- regression against the previous release ---
   if [ -n "$OLD" ]; then
     # BookAcronyms is measured in distinct aliases as the app matches them, so removing
