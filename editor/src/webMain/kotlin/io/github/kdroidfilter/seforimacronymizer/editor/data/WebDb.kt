@@ -158,6 +158,9 @@ class WebDb private constructor(
         val books = q.getAllBooks { id, title -> id to title }.awaitAsList()
         val acronyms = q.getAllAcronyms { id, acronym -> id to acronym }.awaitAsList()
         val links = q.selectAllBookAcronyms { id, bookId, acronymId -> Triple(id, bookId, acronymId) }.awaitAsList()
+        val rules = q.selectAllAliasRules { id, kind, pattern, replacement ->
+            "INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES($id,'${esc(kind)}','${esc(pattern)}','${esc(replacement)}');\n"
+        }.awaitAsList()
 
         val sb = StringBuilder(CANONICAL_HEADER)
         for ((id, title) in books) {
@@ -170,6 +173,7 @@ class WebDb private constructor(
             sb.append("INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(")
                 .append(id).append(",").append(bookId).append(",").append(acronymId).append(");\n")
         }
+        for (rule in rules) sb.append(rule)
         sb.append("COMMIT;\n")
         return sb.toString()
     }

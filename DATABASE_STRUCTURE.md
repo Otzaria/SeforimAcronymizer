@@ -63,6 +63,46 @@ Many-to-many junction table between Books and Acronyms.
 - `idx_book_acronyms_book_id` on `book_id`
 - `idx_book_acronyms_acronym_id` on `acronym_id`
 
+### 4. `AliasRules`
+General rules that derive aliases from a book's title, so a family of books does not need one literal alias per book. SeforimLibrary copies the table verbatim (same ids) into `seforim.db` as `book_alias_rule(id, kind, pattern, replacement)`.
+
+| Column      | Type    | Description                                             |
+|-------------|---------|---------------------------------------------------------|
+| id          | INTEGER | Auto-incremented primary key; also the order of rules   |
+| kind        | TEXT    | Rule kind (see below)                                   |
+| pattern     | TEXT    | Words matched in the title                              |
+| replacement | TEXT    | Words that replace them (`''` only where noted)         |
+
+**Constraints**: `UNIQUE(kind, pattern, replacement)`.
+
+## Alias rules
+
+### Normalized strings
+`pattern`, `replacement` and the titles the rules run on are normalized the way the app's `normalizeForFindRefMatch` does: niqqud and cantillation removed, quotes, geresh and gershayim deleted, any other character that is not a Hebrew letter, a-z or 0-9 (hyphen, maqaf, comma, parentheses…) becomes a space, single spaces, trimmed. `רמב"ם על משנה, ברכות` becomes `רמבם על משנה ברכות`. `scripts/validate-db.sh` rejects rows that are not normalized, unknown kinds and empty replacements where they are not allowed.
+
+### Kinds
+A title is a list of words. "Starts with P" means the first words equal the words of P; all matching is on whole words.
+
+| kind | replacement | Derived alias |
+|---|---|---|
+| `collective` | required | Title starts with `P` and has more words: `R + ' ' + rest`. A collective name of a set of books: `רמבם על משנה ברכות` → `פיהמ ברכות`. |
+| `section` | required | Title ends with ` על P` or ` על מסכת P`, with a non-empty owner `O` before ` על`: `O + ' ' + R`. Section abbreviation: `ריטבא על ראש השנה` → `ריטבא רה`. |
+| `novellae_prefix` | must be `''` | A single word: when a `section` owner starts with it, the `section` alias is also produced without it: `חידושי רמבן על בבא מציעא` → `רמבן במ`. |
+| `phrase` | required | `P` anywhere in the title may be written `R`: `תוספות` → `תוס`, `רבי עקיבא איגר` → `רעקא`. |
+| `after_al` | may be `''` | Like `phrase`, but only where `P` comes right after the word `על` (the base book of a commentary). An empty `R` drops `P`, but only when words follow it: `X על משנה תורה הלכות Y` → `X על Y`, `X על רמבם Y`. |
+
+Unknown kinds are ignored by every consumer (forward compatibility), and a database without the table has no rules.
+
+### Algorithm (per title `T`)
+1. **Structural aliases** `S`: every matching `collective` row, then every matching `section` row (each followed by its `novellae_prefix` variants, in id order).
+2. **Phrase variants** of `T` and of every alias in `S`, in that order. Scan the words left to right. At each position take the longest `P` among the `phrase` rows and the applicable `after_al` rows that match there; the slot's alternatives are the original words followed by the replacements of the rows with that same `P`, in id order (duplicates dropped). Continue after the matched words; an unmatched word is a slot of its own. The variants are the cartesian product of the slots (leftmost slot varies slowest), without the unchanged combination, joining non-empty parts with single spaces, at most **32** per source string.
+3. The result is `S` followed by the variants, without duplicates and without `T` itself.
+
+`data/alias_rules_cases.tsv` holds the shared test vectors (the app and the website use them as fixtures); `scripts/alias_rules.py` is the reference implementation (`scripts/alias_rules.py acronymizer.db --check data/alias_rules_cases.tsv`).
+
+### Catalog step (consumers)
+A derived alias never overrides an explicit name: it is dropped when, compared without the inner words `על`/`מסכת`, it equals the title or a literal alias of another book, or a derived alias of another book (then it is ambiguous). Literal aliases in `BookAcronyms` always come first.
+
 ## Compatibility View
 
 ### `AcronymResults` (View)

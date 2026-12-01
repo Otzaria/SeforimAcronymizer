@@ -27,6 +27,7 @@ require_columns() { # table, columns...
 require_columns Books id title
 require_columns Acronyms id acronym
 require_columns BookAcronyms book_id acronym_id
+require_columns AliasRules id kind pattern replacement
 
 if [ "$failures" -eq 0 ]; then
   # --- the generator's exact lookup (Generator.fetchAcronymsForTitle) ---
@@ -53,6 +54,22 @@ if [ "$failures" -eq 0 ]; then
   script_dir="$(cd "$(dirname "$0")" && pwd)"
   python3 "$script_dir/check-alias-ownership.py" "$NEW" \
     "$script_dir/../data/alias_ownership_cases.tsv" || fail "alias ownership regression"
+  # --- alias rules (DATABASE_STRUCTURE.md, "Alias rules"): known kinds, normalized strings ---
+  # Hebrew letters as char() so the script stays ASCII: only letters, a-z, 0-9 and single spaces.
+  outside="'*[^' || char(1488) || '-' || char(1514) || 'a-z0-9 ]*'"
+  not_normalized() { echo "($1 GLOB $outside OR $1 <> trim($1) OR $1 LIKE '%  %')"; }
+  rule_check() { # message, condition
+    local n; n=$(q "$NEW" "SELECT COUNT(*) FROM AliasRules WHERE $2;")
+    [ "$n" -eq 0 ] || fail "$n alias rules: $1"
+  }
+  rule_check "unknown kind" "kind NOT IN ('collective', 'section', 'novellae_prefix', 'phrase', 'after_al')"
+  rule_check "pattern or replacement not normalized" "$(not_normalized pattern) OR $(not_normalized replacement)"
+  rule_check "blank pattern" "pattern = ''"
+  rule_check "replacement equals the pattern" "replacement = pattern"
+  rule_check "empty replacement (allowed only for novellae_prefix and after_al)" \
+    "replacement = '' AND kind IN ('collective', 'section', 'phrase')"
+  rule_check "novellae_prefix must be a single word with an empty replacement" \
+    "kind = 'novellae_prefix' AND (replacement <> '' OR pattern LIKE '% %')"
 
   # --- regression against the previous release ---
   if [ -n "$OLD" ]; then
