@@ -105,6 +105,13 @@ The PR and release workflows check these vectors against the built database. The
 ### Catalog step (consumers)
 A derived alias never overrides an explicit name: it is dropped when, compared without the inner words `על`/`מסכת`, it equals the title or a literal alias of another book, or a derived alias of another book (then it is ambiguous). Literal aliases in `BookAcronyms` always come first.
 
+`data/literal_alias_cases.tsv` protects exact literal aliases needed by supported
+app versions and partial-name ranking. `validate-db.sh` checks these separately
+from normalized ownership: deriving the same full name does not preserve a
+literal alias's prefix or substring matches, quoted words, or punctuation.
+Retire these cases only after supported app releases can replace their behavior
+and partial-query regression checks pass against the current library catalog.
+
 ## Compatibility View
 
 ### `AcronymResults` (View)
