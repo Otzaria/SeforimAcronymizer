@@ -88913,4 +88913,18 @@ INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(117,'phrase','רבנ�
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(118,'phrase','רבינו','רבנו');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(119,'phrase','סידור','סדור');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(120,'phrase','סדור','סידור');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(121,'phrase','תניינא','תנינא');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(122,'phrase','תנינא','תניינא');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(123,'phrase','עניין','ענין');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(124,'phrase','ענין','עניין');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(125,'phrase','ענייני','עניני');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(126,'phrase','עניני','ענייני');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(127,'phrase','עניינים','ענינים');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(128,'phrase','ענינים','עניינים');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(129,'phrase','בעניין','בענין');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(130,'phrase','בענין','בעניין');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(131,'phrase','לעניין','לענין');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(132,'phrase','לענין','לעניין');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(133,'phrase','בענייני','בעניני');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(134,'phrase','בעניני','בענייני');
 COMMIT;
