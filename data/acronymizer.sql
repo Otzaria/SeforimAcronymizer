@@ -88909,4 +88909,8 @@ INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(113,'phrase','המי�
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(114,'phrase','המדות','המידות');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(115,'phrase','עדויות','עדיות');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(116,'phrase','עדיות','עדויות');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(117,'phrase','רבנו','רבינו');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(118,'phrase','רבינו','רבנו');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(119,'phrase','סידור','סדור');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(120,'phrase','סדור','סידור');
 COMMIT;
