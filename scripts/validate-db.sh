@@ -54,6 +54,8 @@ if [ "$failures" -eq 0 ]; then
   script_dir="$(cd "$(dirname "$0")" && pwd)"
   python3 "$script_dir/check-alias-ownership.py" "$NEW" \
     "$script_dir/../data/alias_ownership_cases.tsv" || fail "alias ownership regression"
+  python3 "$script_dir/check-literal-aliases.py" "$NEW" \
+    "$script_dir/../data/literal_alias_cases.tsv" || fail "literal alias compatibility regression"
   # --- alias rules (DATABASE_STRUCTURE.md, "Alias rules"): known kinds, normalized strings ---
   # Hebrew letters as char() so the script stays ASCII: only letters, a-z, 0-9 and single spaces.
   outside="'*[^' || char(1488) || '-' || char(1514) || 'a-z0-9 ]*'"
