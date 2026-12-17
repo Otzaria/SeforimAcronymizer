@@ -23,7 +23,10 @@ jobs:
         run: bash scripts/build-db.sh data/acronymizer.sql acronymizer.db
 
       - name: Check alias rule fixtures
-        run: python3 scripts/alias_rules.py acronymizer.db --check data/alias_rules_cases.tsv
+        run: |
+          python3 scripts/alias_rules.py acronymizer.db --check data/alias_rules_cases.tsv
+          python3 scripts/alias_rules.py acronymizer.db --check-category data/category_rules_cases.tsv
+          python3 -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Validate database against the previous release
         env:

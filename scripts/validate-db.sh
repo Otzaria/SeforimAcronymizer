@@ -64,12 +64,13 @@ if [ "$failures" -eq 0 ]; then
     local n; n=$(q "$NEW" "SELECT COUNT(*) FROM AliasRules WHERE $2;")
     [ "$n" -eq 0 ] || fail "$n alias rules: $1"
   }
-  rule_check "unknown kind" "kind NOT IN ('collective', 'section', 'novellae_prefix', 'phrase', 'after_al')"
+  rule_check "unknown kind" "kind NOT IN ('collective', 'section', 'novellae_prefix', 'phrase', 'after_al', 'category')"
   rule_check "pattern or replacement not normalized" "$(not_normalized pattern) OR $(not_normalized replacement)"
   rule_check "blank pattern" "pattern = ''"
-  rule_check "replacement equals the pattern" "replacement = pattern"
+  # category: a root whose titles do not start with it ("תלמוד בבלי" → "ברכות") may repeat it as the prefix
+  rule_check "replacement equals the pattern" "replacement = pattern AND kind <> 'category'"
   rule_check "empty replacement (allowed only for novellae_prefix and after_al)" \
-    "replacement = '' AND kind IN ('collective', 'section', 'phrase')"
+    "replacement = '' AND kind IN ('collective', 'section', 'phrase', 'category')"
   rule_check "novellae_prefix must be a single word with an empty replacement" \
     "kind = 'novellae_prefix' AND (replacement <> '' OR pattern LIKE '% %')"
 
