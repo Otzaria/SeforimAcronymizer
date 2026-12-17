@@ -3,7 +3,9 @@
 
 Usage:
   scripts/alias_rules.py <db> <normalized title>...       print the derived aliases
+  scripts/alias_rules.py <db> --category <root> <title>... the same for base books under root category <root>
   scripts/alias_rules.py <db> --check <cases.tsv>          verify test vectors (exit 1 on mismatch)
+  scripts/alias_rules.py <db> --check-category <cases.tsv> verify the `category` vectors (root<TAB>title<TAB>aliases)
 <db> is a built acronymizer.db (scripts/build-db.sh) or seforim.db (table book_alias_rule).
 """
 import itertools
@@ -25,6 +27,7 @@ def load_rules(db_path):
 class Rules:
     def __init__(self, rows):
         self.collective, self.section, self.novellae, self.phrases = [], [], [], {}
+        self.categories = []
         valid = []
         for _id, kind, pattern, replacement in rows:
             if replacement is None:
@@ -33,7 +36,7 @@ class Rules:
                 valid.append((_id, kind, pattern, replacement))
         # Invalid rows are skipped exactly as the app does, even if validate-db.sh was bypassed.
         for _id, kind, pattern, replacement in sorted(valid):
-            if not pattern or (replacement == "" and kind in ("collective", "section", "phrase")):
+            if not pattern or (replacement == "" and kind in ("collective", "section", "phrase", "category")):
                 continue
             if kind == "collective":
                 self.collective.append((pattern, replacement))
@@ -44,6 +47,8 @@ class Rules:
             elif kind in ("phrase", "after_al"):
                 words = pattern.split(" ")
                 self.phrases.setdefault(words[0], []).append((words, replacement, kind == "after_al"))
+            elif kind == "category":
+                self.categories.append((pattern, replacement))
             # unknown kinds are ignored
 
 
@@ -105,10 +110,22 @@ def phrase_variants(text, rules):
     return out
 
 
-def derived_aliases(title, rules):
+def category_aliases(title, base_category, rules):
+    """`category` aliases of a base book (`isBaseBook`) whose root category is `base_category`."""
+    if base_category is None:
+        return []
+    out = []
+    for pattern, replacement in rules.categories:
+        if pattern == base_category and title != pattern:
+            rest = title[len(pattern) + 1:] if title.startswith(pattern + " ") else title
+            out.append(replacement + " " + rest)
+    return out
+
+
+def derived_aliases(title, rules, base_category=None):
     result, seen = [], {title}
     sources = [title]
-    for alias in structural(title, rules):
+    for alias in structural(title, rules) + category_aliases(title, base_category, rules):
         sources.append(alias)
         if alias not in seen:
             seen.add(alias)
@@ -127,22 +144,31 @@ def main(argv):
         return 2
     sys.stdout.reconfigure(encoding="utf-8")
     rules = Rules(load_rules(argv[1]))
-    if argv[2] == "--check":
+    if argv[2] in ("--check", "--check-category"):
         failures = 0
         for n, line in enumerate(open(argv[3], encoding="utf-8"), 1):
             line = line.rstrip("\n")
             if not line or line.startswith("#"):
                 continue
+            base_category = None
+            if argv[2] == "--check-category":
+                base_category, _, line = line.partition("\t")
             title, _, expected = line.partition("\t")
             want = expected.split("|") if expected else []
-            got = derived_aliases(title, rules)
+            got = derived_aliases(title, rules, base_category)
             if got != want:
                 failures += 1
                 print(f"line {n}: {title}\n  expected {want}\n  got      {got}")
         print("ok" if failures == 0 else f"{failures} case(s) failed")
         return 1 if failures else 0
-    for title in argv[2:]:
-        print("\n".join(derived_aliases(title, rules)))
+    base_category, titles = None, argv[2:]
+    if titles[0] == "--category":
+        if len(titles) < 3:
+            print(__doc__)
+            return 2
+        base_category, titles = titles[1], titles[2:]
+    for title in titles:
+        print("\n".join(derived_aliases(title, rules, base_category)))
     return 0
 
 

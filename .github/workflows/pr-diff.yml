@@ -81,4 +81,6 @@ jobs:
           fi
 
       - name: Check alias rule fixtures
-        run: python3 scripts/alias_rules.py new.db --check data/alias_rules_cases.tsv
+        run: |
+          python3 scripts/alias_rules.py new.db --check data/alias_rules_cases.tsv
+          python3 scripts/alias_rules.py new.db --check-category data/category_rules_cases.tsv

@@ -90,15 +90,18 @@ A title is a list of words. "Starts with P" means the first words equal the word
 | `novellae_prefix` | must be `''` | A single word: when a `section` owner starts with it, the `section` alias is also produced without it: `חידושי רמבן על בבא מציעא` → `רמבן במ`. |
 | `phrase` | required | `P` anywhere in the title may be written `R`: `תוספות` → `תוס`, `רבי עקיבא איגר` → `רעקא`. |
 | `after_al` | may be `''` | Like `phrase`, but only where `P` comes right after the word `על` (the base book of a commentary). An empty `R` drops `P`, but only when words follow it: `X על משנה תורה הלכות Y` → `X על Y`, `X על רמבם Y`. |
+| `category` | required, may equal `P` | `P` is a root category of the library (`category.parentId IS NULL` in `seforim.db`). A base book (`book.isBaseBook = 1`) under it gets `R + ' ' + N`, where `N` is the title without a leading `P + ' '`: `משנה ברכות` under `משנה` with `R = משניות` → `משניות ברכות`; `ברכות` under `תלמוד בבלי` with `R = תלמוד בבלי` → `תלמוד בבלי ברכות`. A book titled `P` itself gets none. Only the app's official catalog knows categories, so the aliases belong to that book, not to its title: personal books, attached databases and this repository's own `Books` table get none. |
 
 Unknown kinds are ignored by every consumer (forward compatibility), and a database without the table has no rules.
 
 ### Algorithm (per title `T`)
-1. **Structural aliases** `S`: every matching `collective` row, then every matching `section` row (each followed by its `novellae_prefix` variants, in id order).
+1. **Structural aliases** `S`: every matching `collective` row, then every matching `section` row (each followed by its `novellae_prefix` variants, in id order), then every matching `category` row (a base book only).
 2. **Phrase variants** of `T` and of every alias in `S`, in that order. Scan the words left to right. At each position take the longest `P` among the `phrase` rows and the applicable `after_al` rows that match there; the slot's alternatives are the original words followed by the replacements of the rows with that same `P`, in id order (duplicates dropped). Continue after the matched words; an unmatched word is a slot of its own. The variants are the cartesian product of the slots (leftmost slot varies slowest), without the unchanged combination, joining non-empty parts with single spaces, at most **32** per source string.
 3. The result is `S` followed by the variants, without duplicates and without `T` itself.
 
-`data/alias_rules_cases.tsv` holds the shared test vectors (the app and the website use them as fixtures); `scripts/alias_rules.py` is the reference implementation (`scripts/alias_rules.py acronymizer.db --check data/alias_rules_cases.tsv`).
+The app keeps the `category` aliases (with their phrase variants) with the base book's literal aliases, after them, so they are not offered to another book of the same title. They are filtered like derived aliases (see the catalog step below), and a derived alias of another book that equals one of them is dropped as it would be for a literal alias.
+
+`data/alias_rules_cases.tsv` holds the shared test vectors (the app and the website use them as fixtures); `scripts/alias_rules.py` is the reference implementation (`scripts/alias_rules.py acronymizer.db --check data/alias_rules_cases.tsv`). `data/category_rules_cases.tsv` adds the root category of a base book to each case (`--check-category`).
 
 The PR and release workflows check these vectors against the built database. The canonical exporter and web editor also accept older databases or dumps without `AliasRules`, treating them as an empty rule set.
 
