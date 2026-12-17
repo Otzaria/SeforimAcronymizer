@@ -84,3 +84,4 @@ jobs:
         run: |
           python3 scripts/alias_rules.py new.db --check data/alias_rules_cases.tsv
           python3 scripts/alias_rules.py new.db --check-category data/category_rules_cases.tsv
+          python3 -m unittest discover -s scripts -p 'test_*.py'

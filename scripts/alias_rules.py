@@ -126,8 +126,8 @@ def derived_aliases(title, rules, base_category=None):
     result, seen = [], {title}
     sources = [title]
     for alias in structural(title, rules) + category_aliases(title, base_category, rules):
-        sources.append(alias)
         if alias not in seen:
+            sources.append(alias)
             seen.add(alias)
             result.append(alias)
     for source in sources:
@@ -139,7 +139,9 @@ def derived_aliases(title, rules, base_category=None):
 
 
 def main(argv):
-    if len(argv) < 3:
+    if (len(argv) < 3
+            or (argv[2] in ("--check", "--check-category") and len(argv) != 4)
+            or (argv[2] == "--category" and len(argv) < 5)):
         print(__doc__)
         return 2
     sys.stdout.reconfigure(encoding="utf-8")
@@ -150,10 +152,17 @@ def main(argv):
             line = line.rstrip("\n")
             if not line or line.startswith("#"):
                 continue
+            fields = line.split("\t")
+            field_count = 3 if argv[2] == "--check-category" else 2
+            if len(fields) != field_count:
+                failures += 1
+                print(f"line {n}: expected {field_count} tab-separated fields")
+                continue
             base_category = None
-            if argv[2] == "--check-category":
-                base_category, _, line = line.partition("\t")
-            title, _, expected = line.partition("\t")
+            if field_count == 3:
+                base_category, title, expected = fields
+            else:
+                title, expected = fields
             want = expected.split("|") if expected else []
             got = derived_aliases(title, rules, base_category)
             if got != want:
@@ -163,9 +172,6 @@ def main(argv):
         return 1 if failures else 0
     base_category, titles = None, argv[2:]
     if titles[0] == "--category":
-        if len(titles) < 3:
-            print(__doc__)
-            return 2
         base_category, titles = titles[1], titles[2:]
     for title in titles:
         print("\n".join(derived_aliases(title, rules, base_category)))
