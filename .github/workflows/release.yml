@@ -9,12 +9,21 @@ on:
 permissions:
   contents: write
 
+# One release at a time: parallel runs can publish an older build as Latest,
+# or pick the same tag. A newer pending run may replace an older pending one.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      # Build the newest master, not the triggering commit: queue order is not guaranteed.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: master
 
       - name: Install sqlite3
         run: sudo apt-get update && sudo apt-get install -y sqlite3
