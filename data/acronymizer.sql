@@ -88831,6 +88831,7 @@ INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(65040,5706,33151);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(65041,7648,61759);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(65042,7649,61760);
 INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(65043,7650,61761);
+INSERT INTO BookAcronyms(id,book_id,acronym_id) VALUES(65044,8,29100);
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(1,'collective','רמבם על משנה','פירוש המשניות');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(2,'collective','רמבם על משנה','פרוש המשניות');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(3,'collective','רמבם על משנה','פיהמ');
