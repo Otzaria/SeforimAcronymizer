@@ -88972,4 +88972,5 @@ INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(137,'category','תל�
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(138,'category','תלמוד בבלי','תלמוד');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(139,'after_al','משנה','משניות');
 INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(140,'phrase','אליהו רבא','אליהו רבה');
+INSERT INTO AliasRules(id,kind,pattern,replacement) VALUES(141,'collective','ציון לנפש חיה','צלח');
 COMMIT;
